@@ -69,7 +69,8 @@ for (let i = 1; ; i++) {
 const loginLimiter = new LoginLimiter(pool);
 const rateLimiter = new RateLimiter(pool);
 setInterval(() => void pruneLimits(pool).catch((e) => console.error('prune limits:', (e as Error).message)), 60_000).unref();
-const upstreams = new UpstreamPool(pool, cfg.credKey);
+// A far-away upstream (connect + tools/list in several round trips) may need more than the 2s default.
+const upstreams = new UpstreamPool(pool, cfg.credKey, 5000, Number(process.env.UPSTREAM_HEALTH_TIMEOUT_MS ?? 2000));
 upstreams.start();
 const aggregator = new Aggregator(pool, cfg.credKey);
 aggregator.start();
