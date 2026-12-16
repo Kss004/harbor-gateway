@@ -61,6 +61,15 @@ docs/                design-tradeoffs.md, threat-model.md, versions.md, woo-stor
   that server's credential (attached gateway-side) → result back. Every call is written to the
   audit log. More in `docs/design-tradeoffs.md`.
 
+## Deploy without Kubernetes (Render free + Neon)
+
+The gateway alone runs as one container with a Postgres. `render.yaml` deploys it on Render's free plan: create a
+Neon project, then in Render choose New, Blueprint, this repo, and fill the prompted values from Neon's connection
+string (`PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`) and a 32-character `CRED_KEY`. `ADMIN_TOKEN` and
+`SESSION_SECRET` are generated. The free service sleeps after 15 minutes idle; a ping to `/readyz` every 10 minutes
+keeps it awake. Then register upstreams and create users and keys with the admin API (`/api/servers`, `/api/users`,
+`/api/keys`) and `Authorization: Bearer $ADMIN_TOKEN`.
+
 ## 2. Prerequisites
 
 - Windows + WSL2 (Ubuntu 24.04) or Linux. Keep the repo on the Linux filesystem, not `/mnt/c`.

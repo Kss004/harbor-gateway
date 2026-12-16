@@ -1,0 +1,37 @@
+# Harbor on Render's free plan, with Postgres on Neon (Render's free Postgres expires after 30 days).
+# Secrets are entered in the Render Dashboard when the Blueprint is created; none are in this file.
+services:
+  - type: web
+    name: harbor-gateway
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./apps/gateway/Dockerfile
+    dockerContext: .
+    healthCheckPath: /readyz
+    envVars:
+      # Neon: host, user, password and database from its connection string.
+      - key: PGHOST
+        sync: false
+      - key: PGUSER
+        sync: false
+      - key: PGPASSWORD
+        sync: false
+      - key: PGDATABASE
+        sync: false
+      - key: PGSSLMODE
+        value: require
+      # Exactly 32 characters, e.g. the output of: openssl rand -hex 16
+      - key: CRED_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DASHBOARD_DIR
+        value: /srv/public
+      # A far-away upstream needs more than the 2s default to connect and list its tools.
+      - key: UPSTREAM_HEALTH_TIMEOUT_MS
+        value: "8000"
